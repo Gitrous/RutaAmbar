@@ -13,9 +13,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f24;color:#fff;fon
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#140f2488;text-align:center;padding:20px}
 h1{font-size:clamp(44px,11vw,88px);margin:0;font-style:italic;color:#ffb347}
 button{font:inherit;border:0;border-radius:12px;padding:14px 30px;background:#ffb347;color:#231300;cursor:pointer}
-#pad{position:absolute;bottom:12px;left:8px;right:8px;display:flex;justify-content:space-between}
-#pad button{background:#0007;color:#fff;font-size:20px;padding:18px;margin:0 3px;touch-action:none}
-@media(hover:hover){#pad{display:none}}
 [hidden]{display:none!important}#net{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}#net input{font:inherit;width:150px;padding:12px;border:0;border-radius:12px;text-align:center;text-transform:uppercase}#lobby{margin-top:14px;text-align:center}#go,#st{margin-top:12px}
 #garage{position:absolute;inset:0;display:flex;flex-direction:column;background:#101218;color:#fff;z-index:11}
 #ws-top{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:#0b0d12;border-bottom:2px solid #ffb347;font-weight:700}
@@ -86,6 +83,8 @@ button{font:inherit;border:0;border-radius:12px;padding:14px 30px;background:#ff
 .wc-foot .opt-btn{padding:9px 16px;font-size:14px}
 #ws-list{gap:10px}
 #gback{background:#2a2238;color:#fff}
+.note.ok{background:#1f9d5566;color:#d6ffe6}
+.wcard.focus{outline:2px solid #ffb347;outline-offset:2px}
 .note{font-size:12px;color:#ffb3c0;background:#5a233066;border-radius:8px;padding:6px 8px;margin:-2px 0 8px;line-height:1.4}
 .m-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
 .mode-btn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:#241b3d;color:#fff;padding:10px 12px;border:2px solid transparent;border-radius:12px}
@@ -121,7 +120,6 @@ button{font:inherit;border:0;border-radius:12px;padding:14px 30px;background:#ff
 #ws-title{text-shadow:0 2px 8px #000}
 </style></head><body><div id="w">
 <div id="s"></div><div id="v"></div>
-<div id="pad"><div><button data-k="l" aria-label="Izquierda">◀</button><button data-k="r" aria-label="Derecha">▶</button></div><div><button data-k="d">Freno</button><button data-k="u">Gas</button></div></div>
 <div id="menu">
  <div class="m-card">
   <div class="m-brand"><span class="m-kicker">Conducción · Tráfico · Taller</span><h1>Ruta Ámbar</h1></div>
@@ -139,7 +137,7 @@ button{font:inherit;border:0;border-radius:12px;padding:14px 30px;background:#ff
    <div id="net"><button id="mk">Crear sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" aria-label="Código de sala"><button id="jn">Unirse</button></div>
    <div id="lobby" hidden><p>Sala <b id="room"></b> · <span id="pl"></span></p><button id="st">Empezar carrera</button></div>
   </details>
-  <div class="m-keys"><b>Controles:</b> ◀ ▶ / A D giran · Gas W / ↑ · Freno S / ↓ · Q / E intermitentes<br><b>Talleres:</b> aparecen de vez en cuando a un lado de la carretera. Toma el ramal y el mecánico empezará a trabajar al llegar.</div>
+  <div class="m-keys"><b>Controles:</b> ◀ ▶ / A D giran · Gas W / ↑ · Freno S / ↓ · Q / E intermitentes<br><b>Talleres:</b> aparecen de vez en cuando a un lado de la carretera. Toma el ramal y pulsa B o el botón para entrar. Si no, sigues conduciendo.</div>
  </div>
 </div>
 <div id="garage" hidden>
@@ -148,7 +146,7 @@ button{font:inherit;border:0;border-radius:12px;padding:14px 30px;background:#ff
   <div id="ws-view"><canvas id="gc"></canvas><div id="ws-stats"></div></div>
   <div id="ws-panel"><div id="ws-tabs"></div><div id="ws-list"></div></div>
  </div>
- <div id="ws-bottom"><button id="gback">Volver</button><button id="gexit" hidden>Salir de boxes</button></div>
+ <div id="ws-bottom"><button id="gback">Volver</button><button id="gfast" class="opt-btn">Animaciones: ON</button><button id="gexit" hidden>Salir de boxes</button></div>
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -263,7 +261,7 @@ function biome(d){dry=d;desert.visible=d;city.visible=!d;deco.forEach(o=>o.visib
 const K={},M={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
 const key=v=>e=>{const k=M[e.key.length>1?e.key:e.key.toLowerCase()];if(k){K[k]=v;e.preventDefault()}};
 addEventListener('keydown',key(1));addEventListener('keyup',key(0));addEventListener('blur',()=>{for(const k in K)K[k]=0});
-addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='q'||k==='e'){const d=k==='q'?-1:1;sig=sig===d?0:d;e.preventDefault()}});
+addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='q'||k==='e'){const d=k==='q'?-1:1;sig=sig===d?0:d;e.preventDefault()}if(k==='b')tryEnterBox()});
 document.querySelectorAll('[data-k]').forEach(b=>{const set=v=>e=>{e.preventDefault();K[b.dataset.k]=v};b.onpointerdown=set(1);b.onpointerup=b.onpointercancel=b.onpointerleave=set(0)});
 
 // ===== Estado compartido =====
@@ -315,6 +313,8 @@ const CARS=[
  {name:'Camión',kind:7,len:9.3,mods:{spd:-.625,acc:-.55,brake:-.25,hand:-.4,hl:4.5,hw:1.2}}];
 const COLORS=[0xff6a0a,0x15171d,0xdadae2,0x1c55b8,0xb01828,0x6b2a9a,0x10705a,0xc9a21a,0xf2e94e,0xff5fa2,0x01ff0b,0x0b4a1e];
 const COLOR_NAMES=['Naranja','Negro','Blanco','Azul','Rojo','Violeta','Verde azulado','Dorado','Amarillo','Rosa','Verde lima','Verde oscuro'];
+// Distancia de la cámara del taller según el vehículo (1 = deportivo)
+const CAM={0:1,1:1.1,2:1.2,3:1.05,4:1,5:.8,6:2.2,7:2.1};
 let selCar=0,selColor=0;
 try{selCar=Math.min(CARS.length-1,+localStorage.getItem('ambar3model')||0);selColor=Math.min(COLORS.length-1,+localStorage.getItem('ambar3col')||0)}catch(e){}
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
@@ -371,8 +371,9 @@ function stats(eq=WS.eq){
 }
 
 // Tweens: animaciones que avanzan en el bucle principal
+let FAST=(()=>{try{return localStorage.getItem('ambar3fast')==='1'}catch(e){return false}})();
 const TW=[];
-function tween(d,f){return new Promise(res=>TW.push({t:0,d,f,res}))}
+function tween(d,f){if(FAST)d=.02;return new Promise(res=>TW.push({t:0,d,f,res}))}
 function tickTweens(dt){
  for(let i=TW.length-1;i>=0;i--){
   const q=TW[i];q.t+=dt;const k=Math.min(1,q.t/q.d);
@@ -598,9 +599,10 @@ const shopMat=(c,r=.9,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,meta
 const floorM=new T.Mesh(new T.PlaneGeometry(40,40),shopMat(0x4a4d55,.95));floorM.rotation.x=-Math.PI/2;GS.add(floorM);
 const wallB=new T.Mesh(new T.PlaneGeometry(40,10),new T.MeshStandardMaterial({color:0x3a404e,roughness:.95,side:T.DoubleSide}));wallB.position.set(0,5,7);GS.add(wallB);
 const wallL=new T.Mesh(new T.PlaneGeometry(40,10),new T.MeshStandardMaterial({color:0x353b48,roughness:.95,side:T.DoubleSide}));wallL.rotation.y=Math.PI/2;wallL.position.set(-9,5,0);GS.add(wallL);
+const shopLights=[];
 for(const[x,z]of[[-3,-2],[3,-2],[-3,3],[3,3]]){
  const tube=new T.Mesh(new T.BoxGeometry(1.8,.1,.35),new T.MeshBasicMaterial({color:0xfff6dc}));tube.position.set(x,6.5,z);GS.add(tube);
- const pl=new T.PointLight(0xfff0d0,.7,16);pl.position.set(x,6,z);GS.add(pl);
+ const pl=new T.PointLight(0xfff0d0,.7,16);pl.position.set(x,6,z);GS.add(pl);shopLights.push(pl);
 }
 const liftPad=new T.Mesh(new T.BoxGeometry(2.6,.12,5.4),shopMat(0x1d1f25,.6,.4));liftPad.position.y=.06;GS.add(liftPad);
 const bench=new T.Mesh(new T.BoxGeometry(2.6,.9,.8),shopMat(0x7a4a22,.8));bench.position.set(5.2,.45,5.2);GS.add(bench);
@@ -672,7 +674,7 @@ function sprayTo(nc){
 }
 
 // ----- Taller: estado y acciones -----
-let gcar=null,wsOpen=false,wsBusy=false,wsMode='menu',wsTab='car',wsNote='';
+let gcar=null,wsOpen=false,wsBusy=false,wsMode='menu',wsTab='car',wsNote='',wsInfo='',wsIdx=0,trial=null;
 // Boxes: entrada y salida
 const pit={st:'off',t:0,x0:1.8,v0:0,side:1};
 // ----- Boxes: puntos de parada fijos en el mapa -----
@@ -680,6 +682,9 @@ const BOXES=[];let boxNext=500;
 const boxSignTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,512,128);g.fillStyle='#ffb347';g.font='bold 84px system-ui,sans-serif';
  g.textAlign='center';g.textBaseline='middle';g.fillText('BOXES',256,68);return new T.CanvasTexture(c)})();
+const boxTallerTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+ g.fillStyle='#1d4ed8';g.fillRect(0,0,512,128);g.fillStyle='#fff';g.font='bold 80px system-ui,sans-serif';
+ g.textAlign='center';g.textBaseline='middle';g.fillText('TALLER',256,68);return new T.CanvasTexture(c)})();
 const yellowM=new T.MeshBasicMaterial({color:0xffd21a});
 // Un box: entrada en diagonal desde la carretera, carril de boxes, plaza de parada y letrero.
 // El punto de parada está en la posición local z=0; lo que está delante tiene z negativa.
@@ -698,6 +703,10 @@ function addBox(A,side){
  const dx=sx(3.5),dz=80;
  const ramp=new T.Mesh(new T.BoxGeometry(3.6,.03,Math.hypot(dx,dz)),asphaltM);
  ramp.position.set(sx(8.75),.03,-80);ramp.rotation.y=Math.atan2(dx,dz);g.add(ramp);
+ const L=Math.hypot(dx,dz),px=dz/L*1.8,pz=-dx/L*1.8;
+ for(const sg of[-1,1]){const e=new T.Mesh(new T.BoxGeometry(.2,.04,L),yellowM);e.position.set(sx(8.75)+sg*px,.05,-80+sg*pz);e.rotation.y=Math.atan2(dx,dz);g.add(e)}
+ const tp=new T.Mesh(new T.PlaneGeometry(2.6,.7),new T.MeshBasicMaterial({map:boxTallerTex}));tp.position.set(sx(7.4),2.4,-135);g.add(tp);
+ const tpole=new T.Mesh(new T.BoxGeometry(.15,2.4,.15),shopMat(0x888888));tpole.position.set(sx(7.4),1.2,-135);g.add(tpole);
  S.add(g);
  BOXES.push({A,side,g,done:false});
 }
@@ -710,6 +719,25 @@ function updateBoxes(){
   if(rel>200){S.remove(b.g);BOXES.splice(i,1)}
  }
 }
+// Entrar al taller es opcional: solo si estás en el carril del box y lo confirmas (B o botón)
+function boxPrompt(){
+ if(!run||pit.st!=='off'||wsOpen||wsBusy)return null;
+ return BOXES.find(b=>!b.done&&dist>=b.A-120&&dist<=b.A+10&&x*b.side>=8)||null;
+}
+function tryEnterBox(){const b=boxPrompt();if(b){b.done=true;enterBox(b)}}
+const boxBtn=document.createElement('button');
+boxBtn.textContent='ENTRAR AL TALLER (B)';boxBtn.hidden=true;
+boxBtn.style.cssText='position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:6;background:#ffb347;color:#231300;font:700 18px system-ui,sans-serif;padding:12px 22px;border-radius:14px;border:0';
+boxBtn.onclick=()=>tryEnterBox();
+document.body.appendChild(boxBtn);
+// Puerta del taller: se levanta antes de que entre o salga el coche y vuelve a bajar después
+const doorC=document.createElement('canvas');doorC.width=256;doorC.height=256;
+{const dg=doorC.getContext('2d');dg.fillStyle='#8f959e';dg.fillRect(0,0,256,256);dg.fillStyle='#c9a227';for(let i=0;i<8;i++)dg.fillRect(0,i*32+12,256,8)}
+const shopDoor=new T.Mesh(new T.PlaneGeometry(3.4,3.0),new T.MeshStandardMaterial({map:new T.CanvasTexture(doorC),roughness:.7,side:T.DoubleSide}));
+shopDoor.rotation.y=Math.PI/2;shopDoor.position.set(5.5,1.5,0);GS.add(shopDoor);
+function doorTween(from,to){return tween(.7,p=>{shopDoor.position.y=from+(to-from)*p})}
+function openDoor(){shopDoor.position.x=5.5*(pit.side||1);return doorTween(1.5,4.7)}
+function closeDoor(){return doorTween(4.7,1.5)}
 // Cerca de un box se permite llegar al arcén (x hasta 10.8) para entrar
 function boxApproach(){return BOXES.some(b=>!b.done&&dist>=b.A-130&&dist<=b.A+6)}
 const fadeEl=document.createElement('div');
@@ -729,7 +757,7 @@ function pitTick(dt){
   pit.t+=dt;
   const k=Math.min(1,pit.t/1.6),e=k*k*(3-2*k);
   x=P+(L-P)*e;vx=0;v=7+(17-7)*e;dist+=v*dt;
-  if(k>=1){pit.st='off';x=L;vx=0;v=17}
+  if(k>=1){pit.st='off';x=L;vx=0;v=17;sig=0}
  }
 }
 async function startPitShop(){
@@ -743,10 +771,14 @@ async function startPitShop(){
   await fadeTo(0);
  }
 }
+// Salida: solo si el carril está libre (semáforo verde). Sale por el mismo lado por el que entró.
 async function exitPit(){
- if(wsBusy)return;
- if(pitBlocked()){say('Espera: el carril está ocupado');return}
- await tween(1,p=>{if(gcar)gcar.root.position.x=9*p});
+ if(wsBusy||pitBlocked())return;
+ if(trial)await cancelTrial();
+ sig=pit.side;
+ await openDoor();
+ await tween(1,p=>{if(gcar)gcar.root.position.x=9*pit.side*p});
+ await closeDoor();
  await fadeTo(1);
  wsOpen=false;$('garage').hidden=true;
  refit(me,selCar,selColor);
@@ -755,6 +787,19 @@ async function exitPit(){
 }
 
 // Abre el taller (desde el menú o desde boxes)
+// Los focos del techo parpadean antes de que el coche se detenga
+function flickerLights(){
+ return tween(.8,p=>{const on=p>.85||Math.floor(p*8)%3!==1;shopLights.forEach(l=>l.intensity=on?.7:.12)})
+  .then(()=>shopLights.forEach(l=>l.intensity=.7));
+}
+// El mecánico sale a recibir el coche, saluda y vuelve a su sitio
+async function greet(side){
+ const sp={x:3*side,z:-1};
+ await mechWalk(MECH_IDLE,sp,-Math.PI/2*side,.8);
+ await armWork(mech.armR,.7,2.4);
+ await mechWalk(sp,MECH_IDLE,MECH_IDLE.yaw,.8);
+ mech.armR.rotation.x=0;
+}
 async function openShop(mode){
  wsMode=mode;wsOpen=true;wsTab='car';
  $('menu').style.display='none';
@@ -762,11 +807,27 @@ async function openShop(mode){
  $('gback').hidden=mode==='pit';$('gexit').hidden=mode!=='pit';
  gsize();renderShop();
  await rebuildShopCar(false);
- gcar.root.position.x=-9;
- await tween(1.1,p=>{if(gcar)gcar.root.position.x=-9*(1-p)});
+ if(mode==='pit'){
+  const side=pit.side,kk=CAM[CARS[selCar].kind]||1;
+  const tgt=GC.position.clone(),far=tgt.clone().multiplyScalar(1.7);
+  GC.position.copy(far);
+  gcar.root.position.x=9*side;
+  await openDoor();
+  await Promise.all([
+   tween(1.1,p=>{if(gcar)gcar.root.position.x=9*side*(1-p)}),
+   tween(1.4,p=>{GC.position.lerpVectors(far,tgt,p);GC.lookAt(0,.55*kk,0)}),
+   flickerLights()
+  ]);
+  await greet(side);
+  await closeDoor();
+ }else{
+  gcar.root.position.x=-9;
+  await tween(1.1,p=>{if(gcar)gcar.root.position.x=-9*(1-p)});
+ }
 }
 async function closeShop(){
  if(wsBusy)return;
+ if(trial)await cancelTrial();
  await tween(1,p=>{if(gcar)gcar.root.position.x=9*p});
  wsOpen=false;$('garage').hidden=true;
  refit(me,selCar,selColor);
@@ -779,20 +840,71 @@ async function rebuildShopCar(intro){
  const o=await buildCar(CARS[selCar],selColor,GS,WS.eq);
  if(gcar)GS.remove(gcar.root);
  gcar=o;gcar.root.rotation.y=intro?Math.PI/2:0;
- const kk=Math.max(1,(CARS[selCar].len||4.6)/4.6);
+ const kk=CAM[CARS[selCar].kind]||1;
  GC.position.set(-2.2*kk,1.0*kk,-3.3*kk);GC.lookAt(0,.55*kk,0);
  if(intro)await tween(.9,p=>{gcar.root.rotation.y=Math.PI/2*(1-p)});
 }
+function applyPartVis(key,i,anim){
+ return key==='paint'?applyPaint(gcar,i,anim):key==='susp'?applyDrop(gcar,i,anim):swapVis(gcar,key,i,anim);
+}
+// Aviso de lo que ha cambiado al montar una pieza
+function feedback(key,to,from){
+ const d=wsDeltas(key,PARTS[key].tiers[to],PARTS[key].tiers[from]);
+ wsInfo='Montado: '+PARTS[key].tiers[to].n+(d.length?' · '+d.map(x=>x.txt).join(' · '):'');
+}
 async function buyOrInstall(key,i){
  if(wsBusy||!gcar)return;
+ if(trial&&trial.key===key)trial=null;
  const t=PARTS[key].tiers[i];
  if(WS.eq[key]===i)return;
  if(!WS.own[key].includes(i)){
   if(WS.bank<t.cost){say('Puntos insuficientes');return}
   WS.bank-=t.cost;WS.own[key].push(i);
  }
+ const prev=WS.eq[key];
  WS.eq[key]=i;saveWS();
- await mechJob(key,()=>key==='paint'?applyPaint(gcar,i,true):key==='susp'?applyDrop(gcar,i,true):swapVis(gcar,key,i,true));
+ await mechJob(key,()=>applyPartVis(key,i,true));
+ feedback(key,i,prev);renderShop();
+}
+// Probar: la pieza se ve montada sin gastar puntos
+async function startTrial(key,i){
+ if(wsBusy||!gcar)return;
+ if(trial)await cancelTrial();
+ const prev=WS.eq[key];
+ trial={key,prev,tier:i};WS.eq[key]=i;wsInfo='';
+ await mechJob(key,()=>applyPartVis(key,i,true));
+ renderShop();
+}
+// Cancelar la prueba: vuelve la pieza anterior
+async function cancelTrial(){
+ if(!trial)return;
+ const t=trial;trial=null;WS.eq[t.key]=t.prev;
+ await mechJob(t.key,()=>applyPartVis(t.key,t.prev,true));
+ renderShop();
+}
+// Confirmar la prueba: paga (si no la tenías) y se queda montada
+async function confirmTrial(){
+ if(!trial||wsBusy)return;
+ const t=trial,tier=PARTS[t.key].tiers[t.tier];
+ if(!WS.own[t.key].includes(t.tier)){
+  if(WS.bank<tier.cost){say('Puntos insuficientes');return}
+  WS.bank-=tier.cost;WS.own[t.key].push(t.tier);
+ }
+ trial=null;saveWS();
+ feedback(t.key,t.tier,t.prev);renderShop();
+}
+// Vender: devuelve la mitad del precio. Si la tenías montada, vuelve la pieza original
+async function sellPart(key,i){
+ if(wsBusy||!gcar||i===0)return;
+ if(trial&&trial.key===key)await cancelTrial();
+ const refund=Math.floor(PARTS[key].tiers[i].cost/2);
+ WS.bank+=refund;
+ WS.own[key]=WS.own[key].filter(x=>x!==i);
+ const wasOn=WS.eq[key]===i;
+ if(wasOn){WS.eq[key]=0;saveWS();await mechJob(key,()=>applyPartVis(key,0,true))}
+ saveWS();
+ wsInfo=`Vendida: ${PARTS[key].tiers[i].n} · +${refund} pts`;
+ renderShop();
 }
 async function changeModel(d){
  if(wsBusy)return;
@@ -835,8 +947,8 @@ function wsStatsHTML(){
  return `Vel. máx: <b>${Math.round(s.vmax*3.6)} km/h</b><br>Aceleración: <b>${Math.round(s.acc*100)}%</b><br>Frenada: <b>${Math.round(s.brake/38*100)}%</b><br>Agarre: <b>${Math.round(s.grip*100)}%</b><br>Manejo: <b>${Math.round(s.hand*100)}%</b><br>Aerodinámica: <b>+${Math.round(s.aero*100)}%</b>`;
 }
 // Diferencias de una pieza frente a la montada actualmente
-function wsDeltas(k,t){
- const cur=PARTS[k].tiers[WS.eq[k]],out=[];
+function wsDeltas(k,t,curT){
+ const cur=curT||PARTS[k].tiers[WS.eq[k]],out=[];
  const P=n=>(n>=0?'+':'')+Math.round(n*100)+'%';
  const add=(lbl,a2,b2,fmt)=>{const d=a2-b2;if(Math.abs(d)>1e-9)out.push({txt:`${lbl} ${fmt(d)}`,up:d>0})};
  switch(k){
@@ -862,7 +974,7 @@ function wsCard(title,desc,deltas,els,badge,on){
 function wsBarsHTML(){
  const s2=stats();
  const bar=(lbl,val,max,txt)=>`<div class="bar"><span>${lbl}</span><div class="track"><i style="width:${Math.max(4,Math.min(100,val/max*100)).toFixed(1)}%"></i></div><b>${txt}</b></div>`;
- return `<div class="cap">${CARS[selCar].name} · ${COLOR_NAMES[selColor]}</div>`+(wsNote?`<div class="note">${wsNote}</div>`:'')+
+ return `<div class="cap">${CARS[selCar].name} · ${COLOR_NAMES[selColor]}</div>`+(wsNote?`<div class="note">${wsNote}</div>`:'')+(wsInfo?`<div class="note ok">${wsInfo}</div>`:'')+
   bar('Vel. máx',s2.vmax,MAX*1.25,Math.round(s2.vmax*3.6)+' km/h')+
   bar('Aceleración',s2.acc,1.4,Math.round(s2.acc*100)+'%')+
   bar('Frenada',s2.brake,80,Math.round(s2.brake/38*100)+'%')+
@@ -872,13 +984,14 @@ function wsBarsHTML(){
 }
 function renderShop(){
  $('ws-bank').textContent=`◆ ${Math.floor(WS.bank)} pts`;
+ $('gfast').textContent='Animaciones: '+(FAST?'OFF':'ON');
  const tabsEl=$('ws-tabs');tabsEl.innerHTML='';
  WS_TABS.forEach(t=>{
   const b=document.createElement('button');
   b.className='wtab'+(t.k===wsTab?' active':'');
   b.innerHTML=t.label+(t.k==='car'?'':`<small>${WS.own[t.k].length}/${PARTS[t.k].tiers.length}</small>`);
   b.disabled=wsBusy;
-  b.onclick=()=>{wsTab=t.k;renderShop()};
+  b.onclick=()=>{wsTab=t.k;wsIdx=0;renderShop()};
   tabsEl.appendChild(b);
  });
  const list=$('ws-list');list.innerHTML='';
@@ -886,23 +999,61 @@ function renderShop(){
   list.appendChild(wsCard(`Modelo: ${CARS[selCar].name}`,'Cambia la carrocería base del coche (gratis).',[],[wsBtn('◀',()=>changeModel(-1)),wsBtn('▶',()=>changeModel(1))],null,false));
   list.appendChild(wsCard(`Color: ${COLOR_NAMES[selColor]}`,'El mecánico pinta la carrocería (gratis).',[],[wsBtn('◀',()=>changeColor(-1)),wsBtn('▶',()=>changeColor(1))],null,false));
  }else{
-  PARTS[wsTab].tiers.forEach((t,i)=>{
-   const owned=WS.own[wsTab].includes(i),on=WS.eq[wsTab]===i;
-   let badge,label;
-   if(on){badge={cls:'on',text:'Montado'};label='Montado'}
-   else if(owned){badge={cls:'own',text:'Comprado'};label='Montar'}
-   else if(WS.bank>=t.cost){badge={cls:'buy',text:`${t.cost} pts`};label=`Comprar y montar · ${t.cost} pts`}
-   else {badge={cls:'poor',text:`${t.cost} pts`};label=`Faltan ${t.cost-Math.floor(WS.bank)} pts`}
-   const deltas=on?[]:wsDeltas(wsTab,t);
-   const desc=on?'Pieza actualmente montada. '+wsStatText(wsTab,t):wsStatText(wsTab,t);
-   list.appendChild(wsCard(`${i+1}. ${t.n}`,desc,deltas,[wsBtn(label,()=>buyOrInstall(wsTab,i),on||(!owned&&WS.bank<t.cost))],badge,on));
+  const k=wsTab,testingKey=!!(trial&&trial.key===k);
+  const baseT=PARTS[k].tiers[testingKey?trial.prev:WS.eq[k]];
+  PARTS[k].tiers.forEach((t,i)=>{
+   const owned=WS.own[k].includes(i),on=WS.eq[k]===i,testing=testingKey&&trial.tier===i;
+   const cost=t.cost;
+   let badge;
+   if(testing)badge={cls:'buy',text:'Probando'};
+   else if(on)badge={cls:'on',text:'Montado'};
+   else if(owned)badge={cls:'own',text:'Comprado'};
+   else badge={cls:WS.bank>=cost?'buy':'poor',text:`${cost} pts`};
+   const els=[];
+   if(testing){
+    els.push(wsBtn(owned?'Confirmar':`Confirmar · ${cost} pts`,()=>confirmTrial(),!owned&&WS.bank<cost));
+    els.push(wsBtn('Cancelar',()=>cancelTrial()));
+   }else if(on){
+    els.push(wsBtn('Montado',()=>{},true));
+   }else if(owned){
+    els.push(wsBtn('Montar',()=>buyOrInstall(k,i)));
+    els.push(wsBtn('Probar',()=>startTrial(k,i)));
+   }else{
+    els.push(wsBtn('Probar',()=>startTrial(k,i)));
+    els.push(wsBtn(`Comprar · ${cost}`,()=>buyOrInstall(k,i),WS.bank<cost));
+   }
+   if(owned&&i>0&&!testing)els.push(wsBtn(`Vender +${Math.floor(cost/2)}`,()=>sellPart(k,i)));
+   const deltas=wsDeltas(k,t,baseT);
+   list.appendChild(wsCard(`${i+1}. ${t.n}`,wsStatText(k,t),deltas,els,badge,on||testing));
   });
  }
+ const cards=[...list.children];
+ wsIdx=Math.max(0,Math.min(wsIdx,cards.length-1));
+ cards.forEach((c,i)=>c.classList.toggle('focus',i===wsIdx));
  $('ws-stats').innerHTML=wsBarsHTML();
 }
 $('gar').onclick=()=>openShop('menu');
 $('gback').onclick=()=>closeShop();
 $('gexit').onclick=()=>exitPit();
+$('gfast').onclick=()=>{FAST=!FAST;try{localStorage.setItem('ambar3fast',FAST?'1':'0')}catch(e){}renderShop()};
+// Teclado: izquierda/derecha cambia de pestaña, arriba/abajo de pieza, Enter actúa, Esc cancela o cierra
+addEventListener('keydown',e=>{
+ if(!wsOpen||wsBusy||e.target.tagName==='INPUT')return;
+ const cards=[...document.querySelectorAll('#ws-list .wcard')];
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const i=WS_TABS.findIndex(t=>t.k===wsTab),n=WS_TABS.length;
+  wsTab=WS_TABS[(i+(e.key==='ArrowRight'?1:n-1))%n].k;wsIdx=0;renderShop();
+ }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  wsIdx=Math.max(0,Math.min(cards.length-1,wsIdx+(e.key==='ArrowDown'?1:-1)));
+  cards.forEach((c,i)=>c.classList.toggle('focus',i===wsIdx));
+ }else if(e.key==='Enter'){
+  const btn=cards[wsIdx]&&[...cards[wsIdx].querySelectorAll('.wc-foot button')].find(b=>!b.disabled);
+  if(btn)btn.click();
+ }else if(e.key==='Escape'){
+  if(trial)cancelTrial();else if(wsMode==='menu')closeShop();
+ }else return;
+ e.preventDefault();
+});
 
 function setBlink(c,sg){const on=Math.floor(time*2.6)%2===0;for(const b of c.bl)b.m.color.setHex(sg===b.s&&on?0xffa000:0x9a0a14)}
 let timeLeft=60,lastMile=0,bombT=4,topV=0;
@@ -952,7 +1103,24 @@ function say(t){
  toast.textContent=t;toast.style.opacity=1;toast.style.transform='translateX(-50%) scale(1)';
  clearTimeout(toastT);toastT=setTimeout(()=>{toast.style.opacity=0;toast.style.transform='translateX(-50%) scale(.9)'},1400);
 }
-function nearMiss(bonus){const p=bonus?450:150;pts+=p;say(`¡Casi colisión! +${p}`+(bonus?' · contrasentido':''))}
+// Logo semitransparente que aparece en el centro y se desvanece
+const logoEl=document.createElement('div');
+logoEl.style.cssText='position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.85);font:900 44px system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .25s,transform .35s;z-index:5;white-space:nowrap;text-shadow:0 4px 18px #000';
+document.body.appendChild(logoEl);
+let logoT=0;
+function flashLogo(text,color){
+ logoEl.textContent=text;logoEl.style.color=color;
+ logoEl.style.opacity=.55;logoEl.style.transform='translate(-50%,-50%) scale(1)';
+ clearTimeout(logoT);
+ logoT=setTimeout(()=>{logoEl.style.opacity=0;logoEl.style.transform='translate(-50%,-50%) scale(1.08)'},1200);
+}
+// Choque lateral: no es fatal, pero frena el coche, lo empuja y quita puntos
+function softHit(o){
+ const dir=Math.sign(x-o.x)||1;
+ v*=.6;vx+=dir*4;pts=Math.max(0,pts-50);
+ flashLogo('Casi accidente -50','#ff6b6b');
+}
+function nearMiss(bonus){const p=bonus?450:150;pts+=p;flashLogo(`Casi colisión +${p}`+(bonus?' · contrasentido':''),'#ffd166')}
 function ptsMult(){
  if(gameMode==='twoway'&&x<-1.2)return 3;
  if(gameMode==='bomb'&&v>=BOMB_V)return 1.5;
@@ -990,7 +1158,7 @@ function update(dt){
  // Dirección: agarre, suspensión y alerón afectan a la aceleración lateral
  const lat=clamp((dir*Math.min(12,v*.3)-vx)*(8-3*v/MAX)*ST.grip*ST.hand*(1+ST.aero*v/MAX),-42,42);
  vx+=lat*dt;x+=vx*dt;
- const lim=boxApproach()?10.8:7.2;if(Math.abs(x)>lim){x=Math.sign(x)*lim;vx*=-.3;v*=1-dt*1.5}
+ const lim=boxApproach()?10.8:7.2;if(Math.abs(x)>lim){x+=(Math.sign(x)*lim-x)*Math.min(1,dt*3);vx*=.9;v*=1-dt*.8}
  // Suspensión: muelle y amortiguador
  pv+=((accel*.0016-pitch)*90-pv*11)*dt;pitch+=pv*dt;
  rv+=((lat*.0022*ST.roll-roll)*80-rv*10)*dt;roll+=rv*dt;
@@ -1008,14 +1176,15 @@ function update(dt){
  }
  for(const b of BOXES){
   if(b.done)continue;
-  if(dist>b.A+6){b.done=true;continue}
-  if(dist>=b.A-16&&x*b.side>=8.5&&pit.st==='off'&&!wsOpen&&!wsBusy){b.done=true;enterBox(b);break}
+  if(dist>b.A+10){b.done=true;continue}
  }
  if(!dry&&dist>=1000){biome(true);fade.style.transition='none';fade.style.opacity=1;fade.offsetWidth;fade.style.transition='opacity 1.2s';fade.style.opacity=0}
  for(const o of traffic){
   if(!o.on)continue;
   const z=dist-tA(o),dx=Math.abs(o.x-x);
-  if(Math.abs(z)<ST.hl+2.2&&dx<ST.hw+.95)return crash();
+  if(Math.abs(z)<ST.hl+1.2&&dx<ST.hw+.5)return crash();
+  if(Math.abs(z)<ST.hl+2.2&&dx<ST.hw+.95){if(!o.sc){o.sc=true;softHit(o)}}
+  else if(Math.abs(z)>8)o.sc=false;
   if(Math.abs(z)<ST.hl+2.4&&dx<ST.hw+1.75){if(!o.nm){o.nm=true;nearMiss(o.dir<0&&x<-1.2)}}
   else if(Math.abs(z)>8)o.nm=false;
  }
@@ -1231,6 +1400,8 @@ function loopBody(t){
  R.render(S,C);
  if(wsOpen)GR.render(GS,GC);
  updateBoxes();
+ boxBtn.hidden=!boxPrompt();
+ if(wsOpen&&wsMode==='pit'){const bl=pitBlocked(),ge=$('gexit');ge.textContent=bl?'Salir: hay tráfico':'Salir de boxes';ge.style.background=bl?'#b3261e':'#1e8f4e';ge.style.color='#fff'}
  $('s').textContent=(dist|0)+' m';
  ptsEl.textContent=Math.floor(pts)+' pts';updateModeHUD();ptsEl.style.display=round?'block':'none';
  const kmh=Math.round(v*3.6);$('v').innerHTML=kmh+'<small>km/h · marcha '+Math.min(7,1+(kmh/58|0))+'</small>';
